@@ -1,0 +1,350 @@
+{% extends 'base.html' %}
+{% block body %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blog Post</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+
+:root{
+--ink:#0f0e0d;
+--paper:#faf8f4;
+--cream:#f2ede4;
+--accent:#c0392b;
+--gold:#b8860b;
+--muted:#7a7065;
+--rule:#d9d0c1;
+}
+
+body{
+background:var(--paper);
+font-family:'DM Sans',sans-serif;
+color:var(--ink);
+}
+
+.page{
+max-width:820px;
+margin:auto;
+padding:60px 24px 100px;
+}
+
+.post-btn-container{
+display:flex;
+justify-content:flex-start;
+margin-bottom:30px;
+}
+
+.post-btn{
+background:var(--accent);
+color:white;
+padding:10px 18px;
+text-decoration:none;
+font-size:13px;
+font-weight:600;
+letter-spacing:.08em;
+text-transform:uppercase;
+border-radius:4px;
+transition:.3s;
+}
+
+.post-btn:hover{
+background:#a93226;
+}
+
+.blog-card{
+background:white;
+border:1px solid var(--rule);
+padding:64px 72px 56px;
+position:relative;
+margin-bottom:40px;
+border-radius:10px;
+}
+
+.blog-title{
+font-family:'Playfair Display',serif;
+font-size:42px;
+font-weight:900;
+line-height:1.2;
+margin-bottom:28px;
+}
+
+.rule{
+display:flex;
+align-items:center;
+gap:12px;
+margin-bottom:25px;
+}
+
+.rule::before,.rule::after{
+content:''; flex:1; height:1px; background:var(--rule);
+}
+
+.rule-diamond{
+width:7px; height:7px;
+background:var(--accent);
+transform:rotate(45deg);
+}
+
+.blog-meta{
+display:flex;
+align-items:center;
+gap:10px;
+font-size:14px;
+color:var(--muted);
+margin-bottom:35px;
+}
+
+.author{
+font-weight:600;
+color:var(--ink);
+}
+
+.dot{
+color:var(--rule);
+}
+
+.blog-content{
+font-size:17px;
+line-height:1.8;
+}
+
+.blog-content p{
+margin-bottom:20px;
+}
+
+.card-footer{
+margin-top:35px;
+padding-top:20px;
+border-top:1px solid var(--rule);
+display:flex;
+justify-content:space-between;
+align-items:center;
+flex-wrap:wrap;
+gap:10px;
+}
+
+.category-tag{
+background:var(--cream);
+border:1px solid var(--rule);
+padding:6px 16px;
+font-size:11px;
+font-weight:700;
+letter-spacing:.15em;
+text-transform:uppercase;
+color:var(--gold);
+border-radius:6px;
+}
+
+.post-actions{
+display:flex;
+gap:12px;
+margin-top:15px;
+flex-wrap:wrap;
+}
+
+.post-actions a{
+text-decoration:none;
+padding:8px 14px;
+border-radius:6px;
+font-size:13px;
+font-weight:600;
+text-align:center;
+transition:.3s;
+}
+
+.post-actions a.edit{
+background:#4f46e5;
+color:white;
+}
+.post-actions a.edit:hover{
+background:#4338ca;
+}
+
+.post-actions a.delete{
+background:#c0392b;
+color:white;
+}
+.post-actions a.delete:hover{
+background:#992d22;
+}
+
+.post-actions a.view{
+background:#f3f4f6;
+color:#111827;
+border:1px solid #d1d5db;
+}
+.post-actions a.view:hover{
+background:#e5e7eb;
+}
+
+/* Comments Section */
+.comments-section {
+    margin-top:25px;
+    padding-top:20px;
+    border-top:1px dashed var(--rule);
+}
+
+.comments-title {
+    font-size:16px;
+    font-weight:600;
+    margin-bottom:15px;
+    color:var(--ink);
+}
+
+.comment-card {
+    background:#f9f9f9;
+    border-left:4px solid #4CAF50;
+    padding:10px 15px;
+    margin-bottom:10px;
+    border-radius:5px;
+}
+
+.comment-author {
+    font-weight:bold;
+    color:#333;
+    font-size:13px;
+}
+
+.comment-date {
+    font-size:0.8em;
+    color:#777;
+    margin-bottom:5px;
+}
+
+.comment-text {
+    line-height:1.4;
+    color:#555;
+    font-size:14px;
+}
+
+.no-comments {
+    color:#7a7065;
+    font-style:italic;
+    font-size:14px;
+}
+
+/* Comment Actions */
+.comment-actions {
+    margin-top:10px;
+    display:flex;
+    gap:10px;
+}
+
+.comment-actions a {
+    text-decoration:none;
+    padding:4px 10px;
+    border-radius:4px;
+    font-size:12px;
+    font-weight:600;
+    transition:.3s;
+}
+
+.comment-actions a.comment-edit {
+    background:#4f46e5;
+    color:white;
+}
+
+.comment-actions a.comment-edit:hover {
+    background:#4338ca;
+}
+
+.comment-actions a.comment-delete {
+    background:#c0392b;
+    color:white;
+}
+
+.comment-actions a.comment-delete:hover {
+    background:#992d22;
+}
+
+@media(max-width:768px){
+.blog-card{padding:35px;}
+.blog-title{font-size:32px;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="page">
+
+{% if request.user.role == 'Author' %}
+<div class="post-btn-container">
+<a href="{% url 'PostAdd' %}" class="post-btn">+ Create Post</a> 
+</div>
+{% endif %}
+
+{% for post in data %}
+
+<article class="blog-card">
+
+<h1 class="blog-title">{{ post.title }}</h1>
+
+<div class="rule">
+<div class="rule-diamond"></div>
+</div>
+
+<div class="blog-meta">
+<span>By <span class="author">{{ post.author }}</span></span>
+<span class="dot">•</span>
+<span>{{ post.published_date }}</span>
+</div>
+
+<div class="blog-content">
+<p>{{ post.content }}</p>
+</div>
+
+<div class="card-footer">
+<span class="category-tag">Category: {{ post.category }}</span>
+<div class="post-actions">
+ {% if request.user.role == 'Author' and post.author == request.user %}
+<a href="{% url 'PostEdit' post.id %}" class="edit">Edit</a>
+<a href="{% url 'PostDelete' post.id %}" class="delete">Delete</a>
+ {% endif %}
+<a href="{% url 'postsingleview' post.id %}" class="view">Read More</a>
+{% if request.user.is_authenticated %}
+<a href="{% url 'CommentAdd' post.id %}" class="edit">Add Comment</a>
+{% endif %}
+</div>
+</div>
+
+
+<div class="comments-section">
+    <h3 class="comments-title">Comments</h3>
+    
+    {% for comment in all_comments %}
+        {% if comment.post.id == post.id %}
+        <div class="comment-card">
+            <div class="comment-header">
+                <span class="comment-author">{{ comment.author.username }}</span>
+                <span class="comment-date">{{ comment.created_at }}</span>
+            </div>
+            <div class="comment-text">{{ comment.Comment }}</div>
+            {% if request.user.is_authenticated and comment.author == request.user %}
+            <div class="comment-actions">
+                <a href="{% url 'CommentEdit' comment.id %}" class="comment-edit">Edit</a>
+                <a href="{% url 'CommentDelete' comment.id %}" class="comment-delete">Delete</a>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    {% empty %}
+        <p class="no-comments">No comments yet.</p>
+    {% endfor %}
+</div>
+
+</article>
+{% endfor %}
+
+</div>
+
+</body>
+</html>
+{% endblock body %}
+

@@ -1,0 +1,203 @@
+{% extends 'base.html' %}
+{% block body %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ data.title }}</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin:0;
+    font-family:'DM Sans',sans-serif;
+    background:#faf8f4;
+    color:#0f0e0d;
+}
+
+.page {
+    max-width:800px;
+    margin:60px auto;
+    padding:20px;
+}
+
+.blog-card {
+    background:white;
+    border:1px solid #d9d0c1;
+    border-radius:10px;
+    padding:50px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.08);
+}
+
+.blog-title {
+    font-family:'Playfair Display', serif;
+    font-size:40px;
+    font-weight:900;
+    margin-bottom:20px;
+}
+
+.blog-meta {
+    font-size:14px;
+    color:#7a7065;
+    margin-bottom:30px;
+}
+
+.blog-meta .author {
+    font-weight:600;
+    color:#0f0e0d;
+}
+
+.blog-content {
+    font-size:18px;
+    line-height:1.8;
+    margin-bottom:30px;
+}
+
+.category-tag {
+    background:#f2ede4;
+    color:#b8860b;
+    padding:6px 16px;
+    font-size:12px;
+    font-weight:700;
+    border-radius:6px;
+    text-transform:uppercase;
+}
+
+.post-actions {
+    display:flex;
+    gap:12px;
+    margin-top:20px;
+}
+
+.post-actions a {
+    text-decoration:none;
+    padding:8px 14px;
+    border-radius:6px;
+    font-size:13px;
+    font-weight:600;
+    transition:.3s;
+    text-align:center;
+}
+
+.post-actions a.back {
+    background:#f3f4f6;
+    color:#111827;
+    border:1px solid #d1d5db;
+}
+.post-actions a.back:hover {
+    background:#e5e7eb;
+}
+
+.post-actions a.comment-btn {
+    background:#4CAF50;
+    color:white;
+}
+.post-actions a.comment-btn:hover {
+    background:#45a049;
+}
+
+/* Comments Section */
+.comments-section {
+    margin-top:40px;
+    padding-top:30px;
+    border-top:1px solid #d9d0c1;
+}
+
+.comments-title {
+    font-family:'Playfair Display', serif;
+    font-size:28px;
+    margin-bottom:20px;
+}
+
+.comment-card {
+    background:#f9f9f9;
+    border-left:4px solid #4CAF50;
+    padding:15px 20px;
+    margin-bottom:15px;
+    border-radius:5px;
+}
+
+.comment-author {
+    font-weight:bold;
+    color:#333;
+    margin-bottom:5px;
+}
+
+.comment-date {
+    font-size:0.85em;
+    color:#777;
+    margin-bottom:8px;
+}
+
+.comment-text {
+    line-height:1.5;
+    color:#555;
+}
+
+.no-comments {
+    color:#7a7065;
+    font-style:italic;
+}
+
+@media(max-width:768px){
+.blog-card {padding:30px;}
+.blog-title {font-size:32px;}
+.blog-content {font-size:16px;}
+}
+</style>
+</head>
+<body>
+
+<div class="page">
+  
+    <article class="blog-card">
+
+        <h1 class="blog-title">{{ data.title }}</h1>
+
+        <div class="blog-meta">
+            By <span class="author">{{ data.author }}</span> • {{ data.published_date }}
+        </div>
+
+        <div class="blog-content">
+            <p>{{ data.content }}</p>
+        </div>
+
+        <div class="category-tag">
+            Category: {{ data.category }}
+        </div>
+
+        <div class="post-actions">
+            <a href="{% url 'blogPage' %}" class="back">← Back to Blog</a>
+            {% if request.user.is_authenticated %}
+            <a href="{% url 'CommentAdd' data.id %}" class="comment-btn">Add Comment</a>
+            {% endif %}
+        </div>
+
+    </article>
+
+    <!-- Comments Section -->
+    <div class="comments-section">
+        <h2 class="comments-title">Comments</h2>
+        
+        {% if comments %}
+            {% for comment in comments %}
+            <div class="comment-card">
+                <div class="comment-author">{{ comment.author.username }}</div>
+                <div class="comment-date">{{ comment.created_at }}</div>
+                <div class="comment-text">{{ comment.Comment }}</div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p class="no-comments">No comments yet. Be the first to comment!</p>
+        {% endif %}
+    </div>
+
+</div>
+
+</body>
+</html>
+{% endblock body %}
+

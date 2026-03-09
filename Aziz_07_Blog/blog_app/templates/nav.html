@@ -1,0 +1,17 @@
+<div class="topnav">
+  {% if request.user.is_authenticated %}
+  <a href="{% url 'profilepage' %}">Profile</a>
+    {% endif %}
+
+  {% if request.user.role == 'Author' %}
+  <a href="{% url 'categoryViewpage' %}">Category Page</a>
+  {% endif %}
+  <a href="{% url 'blogPage' %}">Blog Page</a>
+  {% if not request.user.is_authenticated %}
+  <a href="{% url 'Registrationpage' %}">Register</a>
+  <a href="{% url 'loginpage' %}">Log in</a>
+  {% endif %}
+   {% if request.user.is_authenticated %}
+  <a href="{% url 'Logoutpage' %}">LogOut</a>
+   {% endif %}
+</div>
